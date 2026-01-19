@@ -1,0 +1,35 @@
+# ===============================
+# Cache-Oriented Memory Hierarchy
+# AMAT Simulation Code
+# ===============================
+
+class CacheLevel:
+    def __init__(self, hit_time, hit_rate, next_level):
+        self.hit_time = hit_time
+        self.hit_rate = hit_rate
+        self.miss_rate = 1.0 - hit_rate
+        self.next_level = next_level
+
+    def amat(self):
+        if isinstance(self.next_level, CacheLevel):
+            return self.hit_time + (self.miss_rate * self.next_level.amat())
+        else:
+            return self.hit_time + (self.miss_rate * self.next_level)
+
+# System Latencies (cycles)
+L1_HIT_TIME = 1
+L2_HIT_TIME = 8
+MEMORY_LATENCY = 80
+
+# Hit Rates
+L1_HIT_RATE = 0.95
+L2_HIT_RATE = 0.90
+
+# L1 Only Configuration
+l1_only = CacheLevel(L1_HIT_TIME, L1_HIT_RATE, MEMORY_LATENCY)
+amat_l1_only = l1_only.amat()
+
+# L1 + L2 Configuration
+l2 = CacheLevel(L2_HIT_TIME, L2_HIT_RATE, MEMORY_LATENCY)
+l1_l2 = CacheLevel(L1_HIT_TIME, L1_HIT_RATE, l2)
+amat_l1_l2 = l1_l2.amat()
